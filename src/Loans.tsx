@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
+import LoanLedger from './LoanLedger'
 import { supabase } from './supabase'
-import { EmptyState, ErrorBanner, FilterBar, FilterSelect, FormModal, PageHeader, RowActions, StatCard, friendly, inputClass, labelClass, money, primary, tableWrap, td, th } from './ui'
+import { EmptyState, ErrorBanner, FilterBar, FilterSelect, FormModal, PageHeader, RowActions, StatCard, friendly, inputClass, labelClass, money, primary, secondary, tableWrap, td, th } from './ui'
 
 type Kind = 'lent' | 'borrowed'
 type ClientOption = { id: string; name: string; company: string | null }
@@ -37,6 +38,7 @@ export default function Loans() {
   const [q, setQ] = useState('')
   const [kind, setKind] = useState('')
   const [state, setState] = useState('')
+  const [ledger, setLedger] = useState(false)
 
   async function load() {
     const [{ data, error }, clientRes] = await Promise.all([
@@ -111,12 +113,21 @@ export default function Loans() {
       <PageHeader
         title="Loans"
         subtitle="Money you lent or borrowed"
-        action={<button onClick={() => open('new')} className={primary}><i className="fa-solid fa-plus mr-2" />New loan</button>}
+        action={
+          <div className="flex gap-2">
+            <button onClick={() => setLedger((v) => !v)} aria-pressed={ledger} className={secondary}>
+              <i className={`fa-solid ${ledger ? 'fa-arrow-left' : 'fa-book'} mr-2`} />{ledger ? 'All loans' : 'Ledger'}
+            </button>
+            <button onClick={() => open('new')} className={primary}><i className="fa-solid fa-plus mr-2" />New loan</button>
+          </div>
+        }
       />
       <ErrorBanner message={error} />
 
       {loans === null ? (
         !error && <p className="text-sm text-[#545454]">Loading…</p>
+      ) : ledger ? (
+        <LoanLedger loans={loans} />
       ) : (
         <>
           <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
